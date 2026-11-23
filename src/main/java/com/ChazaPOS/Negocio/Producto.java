@@ -3,10 +3,11 @@ package com.ChazaPOS.Negocio;
 public abstract class Producto {
     private int codigo,stock,stockMinimo;
     private String nombre,categoria,rutaImagen;
-    private boolean activo;
+    private boolean activo = true;
+    private double precio;
 
     public Producto(int codigo, int stock, int stockMinimo, String nombre, String categoria, String rutaImagen,
-            boolean activo) {
+            boolean activo, double precio) {
         this.codigo = codigo;
         this.stock = stock;
         this.stockMinimo = stockMinimo;
@@ -14,10 +15,11 @@ public abstract class Producto {
         this.categoria = categoria;
         this.rutaImagen = rutaImagen;
         this.activo = activo;
+        this.precio = precio;
     }
 
     public boolean stock(int cantidad){
-        if (cantidad > 0){return true;}
+        if (cantidad <= cantidad && activo){return true;}
         else{return false;}
     };
 
@@ -26,12 +28,21 @@ public abstract class Producto {
         else{return false;}
     };
 
-    public void descontarStock(){
-        stock--;
+    public void descontarStock(int cantidad){
+        if (cantidad <=0){
+            throw new IllegalArgumentException("Cantidad debe ser positiva");
+        }
+        else if (stock < cantidad){
+            throw new IllegalArgumentException("Stock insuficiente");
+        }
+        else{stock -= cantidad;};
     };
 
-    public void aumentarStock(){
-        stock++;
+    public void aumentarStock(int cantidad){
+        if (cantidad <=0){
+            throw new IllegalArgumentException("Cantidad debe ser positiva");
+        }
+        else{stock += cantidad;}
     }
 
 
@@ -49,7 +60,7 @@ public abstract class Producto {
     public void setRutaImagen(String rutaImagen) {this.rutaImagen = rutaImagen;}
     public boolean isActivo() {return activo;}
     public void setActivo(boolean activo) {this.activo = activo;};
-
-    
+    public void setPrecio(double precio) {this.precio = precio;}
+    public double getPrecio() {return precio;}
     
 }

@@ -10,11 +10,6 @@ public class Venta {
     private Usuario vendedor;
     private List<LineaVenta> lineas;
 
-    public Venta() {
-        this.fechaHora = LocalDateTime.now();
-        this.lineas = new ArrayList<>();
-    }
-
     public Venta(int codigo, LocalDateTime fechaHora, Usuario vendedor) {
         this.codigo = codigo;
         this.fechaHora = fechaHora != null ? fechaHora : LocalDateTime.now();
@@ -27,7 +22,7 @@ public class Venta {
             if (lineas == null) {
                 lineas = new ArrayList<>();
             }
-            LineaVenta linea = new LineaVenta(p.getCodigo(), p.getNombre(), 0.0, cantidad);
+            LineaVenta linea = new LineaVenta(p,cantidad);
             lineas.add(linea);
         }
     }
@@ -60,31 +55,11 @@ public class Venta {
         return lineas;
     }
 
-    public void setLineas(List<LineaVenta> lineas) {
-        this.lineas = lineas != null ? lineas : new ArrayList<>();
-    }
-
-    public int getCodigo() {
-        return codigo;
-    }
-
-    public void setCodigo(int codigo) {
-        this.codigo = codigo;
-    }
-
-    public LocalDateTime getFechaHora() {
-        return fechaHora;
-    }
-
-    public void setFechaHora(LocalDateTime fechaHora) {
-        this.fechaHora = fechaHora;
-    }
-
-    public Usuario getVendedor() {
-        return vendedor;
-    }
-
-    public void setVendedor(Usuario vendedor) {
-        this.vendedor = vendedor;
-    }
+    public void setLineas(List<LineaVenta> lineas) {this.lineas = lineas != null ? lineas : new ArrayList<>();}
+    public int getCodigo() {return codigo;}
+    public void setCodigo(int codigo) {this.codigo = codigo;}
+    public LocalDateTime getFechaHora() {return fechaHora;}
+    public void setFechaHora(LocalDateTime fechaHora) {this.fechaHora = fechaHora;}
+    public Usuario getVendedor() {return vendedor;}
+    public void setVendedor(Usuario vendedor) {this.vendedor = vendedor;}
 }

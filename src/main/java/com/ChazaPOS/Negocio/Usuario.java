@@ -5,9 +5,9 @@ public class Usuario {
     private String nombre;
     private String username;
     private String rol;
+    boolean activo = true;
 
-    public Usuario() {
-    }
+    public Usuario() {}
 
     public Usuario(int id, String nombre, String username, String rol) {
         this.id = id;
@@ -16,35 +16,16 @@ public class Usuario {
         this.rol = rol;
     }
 
-    public int getId() {
-        return id;
+    public boolean permiso (Permiso p) {
+        return activo && rol.permiso(p);
     }
 
-    public void setId(int id) {
-        this.id = id;
-    }
-
-    public String getNombre() {
-        return nombre;
-    }
-
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
-    }
-
-    public String getUsername() {
-        return username;
-    }
-
-    public void setUsername(String username) {
-        this.username = username;
-    }
-
-    public String getRol() {
-        return rol;
-    }
-
-    public void setRol(String rol) {
-        this.rol = rol;
-    }
+    public int getId() {return id;}
+    public void setId(int id) {this.id = id;}
+    public String getNombre() {return nombre;}
+    public void setNombre(String nombre) {this.nombre = nombre;}
+    public String getUsername() {return username;}
+    public void setUsername(String username) {this.username = username;}
+    public String getRol() {return rol;}
+    public void setRol(String rol) {this.rol = rol;}
 }

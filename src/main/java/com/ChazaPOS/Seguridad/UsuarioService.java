@@ -18,7 +18,7 @@ public class UsuarioService {
 
     public Usuario crear(String nombreUsuario, String nombreCompleto, char[] clave, Rol rol) {
         sesion.exigir(Permiso.GESTIONAR_USUARIOS);
-        if (repo.buscarPorNombreUsuario(nombreUsuario).isPresent())
+        if (repo.buscarUsuario(nombreUsuario).isPresent())
             throw new IllegalArgumentException("Ese nombre de usuario ya existe");
         String salt = ClaveUtil.nuevoSalt();
         return repo.guardar(new Usuario(nombreUsuario, nombreCompleto, ClaveUtil.hash(clave, salt), salt, rol));

@@ -13,6 +13,13 @@ public class LineaVenta {
         this.cantidad = cantidad;
     }
 
+    public LineaVenta(int productoCodigo, String nombreProducto, double precio, int cantidad) {
+        this.productoCodigo = productoCodigo;
+        this.nombreProducto = nombreProducto;
+        this.precio = precio;
+        this.cantidad = cantidad;
+    }
+
     public double subtotal() {
         return precio * cantidad;
     }

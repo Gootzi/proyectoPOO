@@ -1,95 +1,120 @@
 package com.ChazaPOS.Negocio;
 
+import com.ChazaPOS.Seguridad.AutenticacionService;
+import com.ChazaPOS.Seguridad.Permiso;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
+import java.nio.file.StandardCopyOption;
 import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
 
 public class Inventario {
 
-    private Path carpeta;
-    private ProductoRepositorio repo;
+    private final Path carpeta;                 
+    private final ProductoRepositorio repo;
+    private final AutenticacionService sesion;
 
-    public Inventario() {
-    }
-
-    public Inventario(Path carpeta, ProductoRepositorio repo) {
-        this.carpeta = carpeta;
-        this.repo = repo;
+    public Inventario(Path carpeta, ProductoRepositorio repo, AutenticacionService sesion) {
+        this.carpeta = Objects.requireNonNull(carpeta, "Falta la carpeta de imágenes");
+        this.repo = Objects.requireNonNull(repo, "Falta el repositorio de productos");
+        this.sesion = Objects.requireNonNull(sesion, "Falta el servicio de autenticación");
     }
 
     public List<Producto> listar() {
-        return (repo != null) ? repo.listar(true) : new ArrayList<>();
+        sesion.exigir(Permiso.VER_INVENTARIO);
+        return repo.listar(true);
     }
 
     public List<Producto> buscar(String texto) {
-        return (repo != null) ? repo.buscarNombre(texto) : new ArrayList<>();
+        sesion.exigir(Permiso.VER_INVENTARIO);
+        return repo.buscarNombre(texto);
     }
 
     public List<Producto> conStockBajo() {
-        List<Producto> bajo = new ArrayList<>();
-        if (repo != null) {
-            for (Producto p : repo.listar(true)) {
-                if (p.stockBajo()) {
-                    bajo.add(p);
-                }
-            }
-        }
-        return bajo;
+        return listar().stream().filter(Producto::stockBajo).toList();
     }
 
     public Producto guardar(Producto p, Path imagen) {
+        sesion.exigir(Permiso.GESTIONAR_PRODUCTOS);
+        validar(p);
+
+        String rutaCopiada = null;
         if (imagen != null) {
-            p.setRutaImagen(copiarImagen(imagen));
+            rutaCopiada = copiarImagen(imagen);
+            p.setRutaImagen(rutaCopiada);
         }
-        if (repo != null) {
+        try {
             return repo.guardar(p);
+        } catch (RuntimeException e) {
+            borrarSilencioso(rutaCopiada);      
+            throw e;
         }
-        return p;
     }
 
     public void desactivar(Producto p) {
-        if (p != null) {
-            p.setActivo(false);
-            if (repo != null) {
-                repo.guardar(p);
-            }
-        }
+        sesion.exigir(Permiso.GESTIONAR_PRODUCTOS);
+        validarNoNulo(p);
+        p.setActivo(false);
+        repo.guardar(p);
     }
 
     public void reponerStock(Producto p, int cantidad) {
-        if (p != null && cantidad > 0) {
-            p.setStock(p.getStock() + cantidad);
-            if (repo != null) {
-                repo.guardar(p);
-            }
-        }
+        sesion.exigir(Permiso.GESTIONAR_PRODUCTOS);
+        validarNoNulo(p);
+        p.aumentarStock(cantidad);              
+        repo.guardar(p);
     }
 
-    private void validar(Producto p) {
+    private void validarNoNulo(Producto p) {
         if (p == null) {
             throw new IllegalArgumentException("El producto no puede ser nulo.");
         }
     }
 
+    private void validar(Producto p) {
+        validarNoNulo(p);
+        if (p.getNombre() == null || p.getNombre().isBlank()) {
+            throw new IllegalArgumentException("El producto necesita un nombre.");
+        }
+        if (p.getPrecio() <= 0) {
+            throw new IllegalArgumentException("El precio debe ser mayor que cero.");
+        }
+        if (p.getStock() < 0 || p.getStockMinimo() < 0) {
+            throw new IllegalArgumentException("El stock y el stock mínimo no pueden ser negativos.");
+        }
+    }
+
+    
     private String copiarImagen(Path origen) {
-        // Crear una carpeta y una copia de la imagen para tener un
-        // backup de la imagen por si se elimina la original.
-        return (origen != null) ? origen.toString() : "";
+        try {
+            Files.createDirectories(carpeta);
+            String nombre = origen.getFileName().toString();
+            String extension = nombre.contains(".") ? nombre.substring(nombre.lastIndexOf('.')) : "";
+            Path destino = carpeta.resolve(UUID.randomUUID() + extension);
+            Files.copy(origen, destino, StandardCopyOption.REPLACE_EXISTING);
+            return destino.toString();
+        } catch (IOException e) {
+            throw new UncheckedIOException("No se pudo copiar la imagen " + origen, e);
+        }
+    }
+
+    private void borrarSilencioso(String ruta) {
+        if (ruta == null) return;
+        try {
+            Files.deleteIfExists(Path.of(ruta));
+        } catch (IOException ignorado) {
+            
+        }
     }
 
     public Path getCarpeta() {
         return carpeta;
     }
 
-    public void setCarpeta(Path carpeta) {
-        this.carpeta = carpeta;
-    }
-
     public ProductoRepositorio getRepo() {
         return repo;
-    }
-
-    public void setRepo(ProductoRepositorio repo) {
-        this.repo = repo;
     }
 }

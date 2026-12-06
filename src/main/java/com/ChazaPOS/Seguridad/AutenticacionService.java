@@ -7,7 +7,7 @@ public class AutenticacionService {
     public AutenticacionService(UsuarioRepositorio usuarios) { this.usuarios = usuarios; }
 
     public Usuario ingresar(String nombreUsuario, char[] clave) {
-        Usuario u = usuarios.buscarPorNombreUsuario(nombreUsuario)
+        Usuario u = usuarios.buscarUsuario(nombreUsuario)
                 .filter(Usuario::isActivo)
                 .filter(x -> ClaveUtil.verificar(clave, x.getSalt(), x.getClaveHash()))
                 .orElseThrow(() -> new AccesoDenegadoException("Usuario o clave incorrectos"));

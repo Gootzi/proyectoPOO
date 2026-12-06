@@ -1,7 +1,9 @@
 package com.ChazaPOS.Negocio;
 
+import com.ChazaPOS.Seguridad.Usuario;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class Venta {
@@ -18,13 +20,28 @@ public class Venta {
     }
 
     public void agregarLinea(Producto p, int cantidad) {
-        if (p != null && cantidad > 0) {
-            if (lineas == null) {
-                lineas = new ArrayList<>();
-            }
-            LineaVenta linea = new LineaVenta(p,cantidad);
-            lineas.add(linea);
+        if (p == null) {
+            throw new IllegalArgumentException("El producto no puede ser nulo");
         }
+        if (cantidad <= 0) {
+            throw new IllegalArgumentException("La cantidad debe ser positiva");
+        }
+        for (LineaVenta l : lineas) {
+            if (l.getProductoCodigo() == p.getCodigo()) {
+                l.sumarCantidad(cantidad);
+                return;
+            }
+        }
+        lineas.add(new LineaVenta(p, cantidad));
+    }
+
+    public int cantidadDe(int codigoProducto) {
+        for (LineaVenta l : lineas) {
+            if (l.getProductoCodigo() == codigoProducto) {
+                return l.getCantidad();
+            }
+        }
+        return 0;
     }
 
     public void cargarLineas(LineaVenta l) {
@@ -49,10 +66,7 @@ public class Venta {
     }
 
     public List<LineaVenta> getLineas() {
-        if (lineas == null) {
-            lineas = new ArrayList<>();
-        }
-        return lineas;
+        return Collections.unmodifiableList(lineas);  
     }
 
     public void setLineas(List<LineaVenta> lineas) {this.lineas = lineas != null ? lineas : new ArrayList<>();}

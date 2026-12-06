@@ -1,6 +1,6 @@
 package com.ChazaPOS.Negocio;
 
-public abstract class Producto {
+public class Producto {
     private int codigo,stock,stockMinimo;
     private String nombre,categoria,rutaImagen;
     private boolean activo = true;
@@ -19,12 +19,12 @@ public abstract class Producto {
     }
 
     public boolean stock(int cantidad){
-        if (cantidad <= cantidad && activo){return true;}
+        if (activo && stock >= cantidad){return true;}
         else{return false;}
     };
 
     public boolean stockBajo(){
-        if (stock < 3){return true;}
+        if (stock <= stockMinimo){return true;}
         else{return false;}
     };
 

@@ -1,4 +1,4 @@
-package com.ChazaPOS.Negocio;
+package com.ChazaPOS.Seguridad;
 
 public class Usuario {
     private int id;

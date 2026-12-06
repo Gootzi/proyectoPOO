@@ -2,7 +2,6 @@ package com.ChazaPOS.Seguridad;
 
 import java.util.List;
 
-/** Gestión de quién puede entrar a la app (solo administrador). */
 public class UsuarioService {
     private final UsuarioRepositorio repo;
     private final AutenticacionService sesion;

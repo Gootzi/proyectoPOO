@@ -6,7 +6,6 @@ import java.util.Base64;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
 
-/** Hash de claves con PBKDF2 (viene con el JDK, sin librerías extra). */
 public final class ClaveUtil {
     private static final int ITERACIONES = 120_000;
     private static final int BITS = 256;

@@ -16,3 +16,7 @@ bin/
 *.log
 .DS_Store
 Thumbs.db
+# Archivos que genera la aplicación al ejecutarse
+salida_demo/
+salida_reportes/
+datos/

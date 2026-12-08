@@ -5,12 +5,14 @@ import com.ChazaPOS.Negocio.Producto;
 import com.ChazaPOS.Negocio.ProductoRepositorio;
 import com.ChazaPOS.Negocio.Venta;
 import com.ChazaPOS.Negocio.VentaRepositorio;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime; //Puede ser util
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -94,6 +96,133 @@ public class EstadisticasService {
         }
 
         return topProductos;
+    }
+
+    // ======================================================================
+    // Estadísticas por período (las usa el dashboard)
+    // ======================================================================
+
+    /** Unidades vendidas e ingresos de un producto en un período. */
+    public record ProductoVendido(Producto producto, int unidades, double ingresos) {}
+
+    /** Cuántas ventas hubo en una hora del día (0 a 23). */
+    public record FlujoHorario(int hora, int cantidadVentas) {}
+
+    public static LocalDateTime inicioDelDia() {
+        return LocalDate.now().atStartOfDay();
+    }
+
+    /** La semana empieza el lunes. */
+    public static LocalDateTime inicioDeLaSemana() {
+        return LocalDate.now().with(DayOfWeek.MONDAY).atStartOfDay();
+    }
+
+    public int contarVentas(LocalDateTime desde, LocalDateTime hasta) {
+        return ventasEntre(desde, hasta).size();
+    }
+
+    public double totalVentas(LocalDateTime desde, LocalDateTime hasta) {
+        double total = 0.0;
+        for (Venta v : ventasEntre(desde, hasta)) {
+            total += v.total();
+        }
+        return total;
+    }
+
+    public int contarVentasDelDia() {
+        return contarVentas(inicioDelDia(), LocalDateTime.now());
+    }
+
+    public int contarVentasDeLaSemana() {
+        return contarVentas(inicioDeLaSemana(), LocalDateTime.now());
+    }
+
+    public double calcularVentasDeLaSemana() {
+        return totalVentas(inicioDeLaSemana(), LocalDateTime.now());
+    }
+
+    /** Los más vendidos del período (solo los que sí se vendieron), del que más al que menos. */
+    public List<ProductoVendido> masVendidos(LocalDateTime desde, LocalDateTime hasta, int limite) {
+        List<ProductoVendido> resultado = new ArrayList<>();
+        for (ProductoVendido pv : resumenPorProducto(desde, hasta, false)) {
+            if (pv.unidades() > 0) {
+                resultado.add(pv);
+            }
+        }
+        resultado.sort(Comparator.comparingInt(ProductoVendido::unidades).reversed()
+                .thenComparing(pv -> pv.producto().getNombre()));
+        return primeros(resultado, limite);
+    }
+
+    /**
+     * Los menos vendidos del período, del que menos al que más. Incluye los productos activos que no se
+     * vendieron nada (0 unidades): justamente los que más interesa detectar.
+     */
+    public List<ProductoVendido> menosVendidos(LocalDateTime desde, LocalDateTime hasta, int limite) {
+        List<ProductoVendido> resultado = resumenPorProducto(desde, hasta, true);
+        resultado.sort(Comparator.comparingInt(ProductoVendido::unidades)
+                .thenComparing(pv -> pv.producto().getNombre()));
+        return primeros(resultado, limite);
+    }
+
+    /** Cantidad de ventas por hora del día: posición 0 = 00:00, posición 12 = 12:00, etc. */
+    public int[] ventasPorHora(LocalDateTime desde, LocalDateTime hasta) {
+        int[] horas = new int[24];
+        for (Venta v : ventasEntre(desde, hasta)) {
+            horas[v.getFechaHora().getHour()]++;
+        }
+        return horas;
+    }
+
+    /** Las horas con más ventas, de mayor a menor flujo (solo las horas que tuvieron ventas). */
+    public List<FlujoHorario> horasConMasFlujo(LocalDateTime desde, LocalDateTime hasta, int limite) {
+        int[] horas = ventasPorHora(desde, hasta);
+        List<FlujoHorario> resultado = new ArrayList<>();
+        for (int h = 0; h < horas.length; h++) {
+            if (horas[h] > 0) {
+                resultado.add(new FlujoHorario(h, horas[h]));
+            }
+        }
+        resultado.sort(Comparator.comparingInt(FlujoHorario::cantidadVentas).reversed()
+                .thenComparingInt(FlujoHorario::hora));
+        return primeros(resultado, limite);
+    }
+
+    private List<Venta> ventasEntre(LocalDateTime desde, LocalDateTime hasta) {
+        if (ventaRepositorio == null) {
+            return Collections.emptyList();
+        }
+        if (desde == null || hasta == null || hasta.isBefore(desde)) {
+            throw new IllegalArgumentException("El rango de fechas no es válido");
+        }
+        List<Venta> ventas = ventaRepositorio.buscarFecha(desde, hasta);
+        return ventas == null ? Collections.emptyList() : ventas;
+    }
+
+    /** Une el catálogo con las ventas del período: cada producto con sus unidades e ingresos (0 si no vendió). */
+    private List<ProductoVendido> resumenPorProducto(LocalDateTime desde, LocalDateTime hasta, boolean soloActivos) {
+        Map<Integer, Integer> unidades = new HashMap<>();
+        Map<Integer, Double> ingresos = new HashMap<>();
+        for (Venta v : ventasEntre(desde, hasta)) {
+            for (LineaVenta linea : v.getLineas()) {
+                unidades.merge(linea.getProductoCodigo(), linea.getCantidad(), Integer::sum);
+                ingresos.merge(linea.getProductoCodigo(), linea.subtotal(), Double::sum);
+            }
+        }
+        List<ProductoVendido> resultado = new ArrayList<>();
+        if (productoRepositorio == null) {
+            return resultado;
+        }
+        for (Producto p : productoRepositorio.listar(soloActivos)) {
+            resultado.add(new ProductoVendido(p,
+                    unidades.getOrDefault(p.getCodigo(), 0),
+                    ingresos.getOrDefault(p.getCodigo(), 0.0)));
+        }
+        return resultado;
+    }
+
+    private <T> List<T> primeros(List<T> lista, int limite) {
+        return limite <= 0 ? new ArrayList<>() : new ArrayList<>(lista.subList(0, Math.min(limite, lista.size())));
     }
 
     public TablaDatos generarTablaConsolidada() {

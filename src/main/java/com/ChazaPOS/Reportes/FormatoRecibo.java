@@ -24,7 +24,7 @@ public class FormatoRecibo {
         sb.append(centrarTexto(nombreChaza, 40)).append("\n");
         sb.append(centrarTexto("SISTEMA DE FACTURACIÓN POS", 40)).append("\n");
         sb.append("========================================\n");
-        sb.append("Fecha/Hora : ").append(LocalDateTime.now().format(FORMATO_FECHA)).append("\n");
+        sb.append("Fecha/Hora : ").append(venta.getFechaHora().format(FORMATO_FECHA)).append("\n");
         sb.append("----------------------------------------\n");
         sb.append(String.format("%-18s %4s %7s %8s\n", "ITEM", "CANT", "PRECIO", "TOTAL"));
         sb.append("----------------------------------------\n");

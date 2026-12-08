@@ -10,8 +10,16 @@ import java.util.Locale;
 
 /** Utilidades visuales compartidas por los módulos Swing. */
 public final class Ui {
-    public static final NumberFormat MONEDA = NumberFormat.getCurrencyInstance(new Locale("es", "CO"));
+    /** Pesos colombianos sin decimales (los centavos no se usan en la tienda). */
+    public static final NumberFormat MONEDA = crearMoneda();
     private Ui() {}
+
+    private static NumberFormat crearMoneda() {
+        NumberFormat f = NumberFormat.getCurrencyInstance(Locale.forLanguageTag("es-CO"));
+        f.setMinimumFractionDigits(0);
+        f.setMaximumFractionDigits(0);
+        return f;
+    }
 
     public static JPanel pagina(String titulo, String subtitulo) {
         JPanel p = new JPanel(new BorderLayout(0, 18));
@@ -43,11 +51,21 @@ public final class Ui {
     public static DefaultTableModel modelo(String... columnas) {
         return new DefaultTableModel(columnas, 0) { @Override public boolean isCellEditable(int r, int c) { return false; } };
     }
+    /** Igual que modelo(), pero la PRIMERA columna muestra íconos (las miniaturas de los productos). */
+    public static DefaultTableModel modeloConIcono(String... columnas) {
+        return new DefaultTableModel(columnas, 0) {
+            @Override public boolean isCellEditable(int r, int c) { return false; }
+            @Override public Class<?> getColumnClass(int c) { return c == 0 ? Icon.class : Object.class; }
+        };
+    }
     public static JTable tabla(DefaultTableModel modelo) {
         JTable t = new JTable(modelo); t.setRowHeight(30); t.setFont(Estilo.NORMAL); t.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         t.getTableHeader().setFont(Estilo.MEDIANA); t.getTableHeader().setBackground(new Color(247,248,251));
         t.setGridColor(Estilo.BORDE); t.setFillsViewportHeight(true); return t;
     }
     public static JScrollPane scroll(JTable t) { JScrollPane s = new JScrollPane(t); s.setBorder(BorderFactory.createLineBorder(Estilo.BORDE)); return s; }
-    public static void error(Component parent, Exception ex) { JOptionPane.showMessageDialog(parent, ex.getMessage(), "No se pudo completar la operación", JOptionPane.ERROR_MESSAGE); }
+    public static void error(Component parent, Exception ex) {
+        String mensaje = ex.getMessage() != null ? ex.getMessage() : "Ocurrió un error inesperado (" + ex.getClass().getSimpleName() + ").";
+        JOptionPane.showMessageDialog(parent, mensaje, "No se pudo completar la operación", JOptionPane.ERROR_MESSAGE);
+    }
 }

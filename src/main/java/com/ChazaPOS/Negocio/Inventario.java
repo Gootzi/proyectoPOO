@@ -9,6 +9,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 
 public class Inventario {
@@ -35,6 +36,25 @@ public class Inventario {
 
     public List<Producto> conStockBajo() {
         return listar().stream().filter(Producto::stockBajo).toList();
+    }
+
+    
+    public Optional<Producto> buscarPorCodigo(int codigo) {
+        sesion.exigir(Permiso.VER_INVENTARIO);
+        return repo.buscarCodigo(codigo);
+    }
+
+    
+    public List<Producto> listarTodos() {
+        sesion.exigir(Permiso.GESTIONAR_PRODUCTOS);
+        return repo.listar(false);
+    }
+
+    public void activar(Producto p) {
+        sesion.exigir(Permiso.GESTIONAR_PRODUCTOS);
+        validarNoNulo(p);
+        p.setActivo(true);
+        repo.guardar(p);
     }
 
     public Producto guardar(Producto p, Path imagen) {

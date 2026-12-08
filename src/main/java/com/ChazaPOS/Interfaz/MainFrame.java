@@ -2,6 +2,8 @@ package com.ChazaPOS.Interfaz;
 
 import com.ChazaPOS.Aplicacion;
 import com.ChazaPOS.Interfaz.Componentes.BotonMenu;
+import com.ChazaPOS.Interfaz.Componentes.Ui;
+import com.ChazaPOS.Interfaz.Login.LoginFrame;
 import com.ChazaPOS.Interfaz.Paneles.DashboardPanel;
 import com.ChazaPOS.Interfaz.Paneles.ProductosPanel;
 import com.ChazaPOS.Interfaz.Paneles.VentasPanel;
@@ -69,6 +71,15 @@ public class MainFrame extends JFrame {
         rol.setForeground(Estilo.SECUNDARIO);
         rol.setBorder(BorderFactory.createEmptyBorder(0, 14, 20, 8));
         menu.add(rol);
+        JButton cerrar = Ui.boton("Cerrar sesión");
+        cerrar.addActionListener(e -> cerrarSesion());
+        JPanel pie = new JPanel(new FlowLayout(FlowLayout.LEFT, 16, 0));
+        pie.setOpaque(false);
+        pie.setAlignmentX(Component.LEFT_ALIGNMENT);
+        pie.setMaximumSize(new Dimension(Integer.MAX_VALUE, 50));
+        pie.add(cerrar);
+        menu.add(pie);
+        menu.add(Box.createVerticalStrut(22));
         return menu;
     }
 
@@ -109,6 +120,13 @@ public class MainFrame extends JFrame {
         area.add(barra, BorderLayout.NORTH);
         area.add(vistas, BorderLayout.CENTER);
         return area;
+    }
+
+    /** Cierra la sesión y vuelve a la pantalla de ingreso, para que otra persona pueda entrar sin cerrar el programa. */
+    private void cerrarSesion() {
+        app.getAutenticacion().cerrarSesion();
+        dispose();
+        new LoginFrame(app).setVisible(true);
     }
 
     private void mostrar(String vista) {

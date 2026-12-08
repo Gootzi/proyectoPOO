@@ -65,6 +65,14 @@ public class VentaService {
         return ventas.guardar(carrito);
     }
 
+    public List<Venta> ventasEntre(LocalDateTime desde, LocalDateTime hasta) {
+        sesion.exigir(Permiso.VER_ESTADISTICAS);
+        if (desde == null || hasta == null || hasta.isBefore(desde)) {
+            throw new IllegalArgumentException("El rango de fechas no es válido");
+        }
+        return ventas.buscarFecha(desde, hasta);
+    }
+
     public VentaRepositorio getVentas() {return ventas;}
     public ProductoRepositorio getProductos() {return productos;}
 }

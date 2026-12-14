@@ -55,7 +55,7 @@ public class DemoConsola {
         titulo("5. El trabajador vende");
         Venta carrito = app.getVentas().nuevaVenta();
         Producto empanada = app.getInventario().buscar("empanada").get(0);
-        Producto jugo = app.getInventario().buscar("jugo").get(0);
+        Producto jugo = app.getInventario().buscar("hit").get(0);
         Producto leche = app.getInventario().buscar("leche").get(0);
         app.getVentas().agregarCarrito(carrito, empanada, 3);
         app.getVentas().agregarCarrito(carrito, jugo, 1);

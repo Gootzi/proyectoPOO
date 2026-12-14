@@ -7,7 +7,6 @@ import com.ChazaPOS.Reportes.FormatoRecibo;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
-import java.util.List;
 
 public class VentasPanel extends JPanel {
     private final Aplicacion app;

@@ -55,7 +55,7 @@ public final class DatosDeEjemplo {
         repo.guardar(new Producto(0, 20, 5,  "Submarinos",               "Ponqués",     null, true, 1800));
 
         // 2. Caja Maní
-        repo.guardar(new Producto(0, 12, 4,  "Mani Especial Arándanos",       "Caja Maní",   null, true, 3500));
+        repo.guardar(new Producto(0, 12, 4,  "Mani Especial Arandanos",       "Caja Maní",   null, true, 3500));
         repo.guardar(new Producto(0, 14, 4,  "Mani Especial Azul",            "Caja Maní",   null, true, 3000));
         repo.guardar(new Producto(0, 25, 6,  "Maní moto",                "Caja Maní",   null, true, 2000));
         repo.guardar(new Producto(0, 22, 6,  "Maní Sal",                 "Caja Maní",   null, true, 1600));
@@ -134,7 +134,7 @@ public final class DatosDeEjemplo {
         registrar(ventas, vendedor, inicioHoy.plus(transcurrido.dividedBy(2)), catalogo,
                 "De Todito BBQ", 2, "Coca grande", 2, "Jet normal", 3);
         registrar(ventas, vendedor, inicioHoy.plus(transcurrido.multipliedBy(2).dividedBy(3)), catalogo,
-                "Especial Arándanos", 1, "Agua normal", 2, "Oreo x6", 2);
+                "Mani Especial Arandanos", 1, "Agua normal", 2, "Oreo x6", 2);
         registrar(ventas, vendedor, inicioHoy.plus(transcurrido.multipliedBy(5).dividedBy(6)), catalogo,
                 "Choclitos", 2, "Lucky alaska", 2, "Bricket", 1);
 
@@ -166,7 +166,7 @@ public final class DatosDeEjemplo {
         registrar(ventas, vendedor, hace2Dias.atTime(13, 25), catalogo,
                 "Margarita Pollo", 2, "Agua normal", 3, "Tostaco Picante", 2);
         registrar(ventas, vendedor, hace2Dias.atTime(16, 50), catalogo,
-                "Jumbo Grande", 2, "Alfajor", 1, "Especial Azul", 2);
+                "Jumbo Grande", 2, "Alfajor", 1, "Mani Especial Azul", 2);
 
         // Hace 3 días
         registrar(ventas, vendedor, hace3Dias.atTime(10, 5), catalogo,
